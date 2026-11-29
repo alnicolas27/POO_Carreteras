@@ -19,7 +19,7 @@ public class CarreteraDaoOracle implements CarreteraDAO {
     private static final String INSERT_ESTATAL = "INSERT INTO carretera (id_tipo, codigo,numero_pistas, longitud_km,altitud_maxima) VALUES (2,?,?,?,?)";
     private static final String UPDATE_CONCESIONADA = "UPDATE carretera SET numero_pistas=?,longitud_km=?, tarifa_peaje=?,iluminada=? WHERE id=?";
     private static final String UPDATE_ESTATAL = "UPDATE carretera SET numero_pistas=?, longitud_km=?,altitud_maxima=? WHERE id=?";
-    private static final String DELETE = "DELETE * FROM carretera WHERE id = ?";
+    private static final String DELETE = "DELETE FROM carretera WHERE id = ?";
 
     public CarreteraDaoOracle() {
     }
@@ -126,7 +126,7 @@ public class CarreteraDaoOracle implements CarreteraDAO {
                 if (ps.executeUpdate()==0){
                     throw new PersistenciaException("No se encontro la carretera que se desea eliminar");
                 }
-            }catch (Exception e){
+            }catch (SQLException e){
                 throw new PersistenciaException("Error al eliminar la carretera." + e.getMessage());
             }
         }

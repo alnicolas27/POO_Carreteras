@@ -8,21 +8,28 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public final class CarreteraMapper {
+
+    private static final int ID_CONCESIONADA = 1;
+    private static final int ID_ESTATAL = 2;
+
     public static Carretera mapear (ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
-        String id_tipo = rs.getString("id_tipo");
+        int id_tipo = rs.getInt("id_tipo");
         String codigo = rs.getString("codigo");
         int numeroPistas = rs.getInt("numero_pistas");
         double longitudKm = rs.getDouble("longitud_km");
         Carretera carretera;
 
-        if (CarreteraConcesionada.TIPO.equals(id_tipo)) {
+        if (id_tipo == ID_CONCESIONADA) {
             double tarifaPeaje = rs.getDouble("tarifa_peaje");
-            boolean iluminada= rs.getBoolean("iluminada");
-            boolean tagHabilitado = rs.getBoolean("tag_habilitado");
-            carretera = new CarreteraConcesionada(codigo, numeroPistas, longitudKm,
+            boolean iluminada= rs.getInt("iluminada") ==1;
+            boolean tagHabilitado = rs.getInt("tag_habilitado") == 1;
+            CarreteraConcesionada concesionada = new CarreteraConcesionada(codigo, numeroPistas, longitudKm,
             tarifaPeaje, iluminada);
-        }else if (CarreteraEstatal.TIPO.equals(id_tipo)) {
+            concesionada.setTagHabilitado(tagHabilitado);
+            carretera = concesionada;
+
+        }else if (id_tipo == ID_ESTATAL) {
             double altitudMaxima = rs.getDouble("altitud_maxima");
             carretera = new CarreteraEstatal(codigo,numeroPistas, longitudKm,altitudMaxima);
         } else{
