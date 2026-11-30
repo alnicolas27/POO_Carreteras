@@ -11,9 +11,9 @@ public final class CarreteraMapper {
 
     private static final int ID_CONCESIONADA = 1;
     private static final int ID_ESTATAL = 2;
+    private CarreteraMapper() {}
 
     public static Carretera mapear (ResultSet rs) throws SQLException {
-        int id = rs.getInt("id");
         int id_tipo = rs.getInt("id_tipo");
         String codigo = rs.getString("codigo");
         int numeroPistas = rs.getInt("numero_pistas");
@@ -27,16 +27,14 @@ public final class CarreteraMapper {
             CarreteraConcesionada concesionada = new CarreteraConcesionada(codigo, numeroPistas, longitudKm,
             tarifaPeaje, iluminada);
             concesionada.setTagHabilitado(tagHabilitado);
-            carretera = concesionada;
-
+            carretera= concesionada;
         }else if (id_tipo == ID_ESTATAL) {
             double altitudMaxima = rs.getDouble("altitud_maxima");
             carretera = new CarreteraEstatal(codigo,numeroPistas, longitudKm,altitudMaxima);
         } else{
             throw new SQLException("Tipo de carretera no reconocida.");
         }
-        carretera.setId(id);
+        carretera.setId(id_tipo);
         return carretera;
-
     }
 }
