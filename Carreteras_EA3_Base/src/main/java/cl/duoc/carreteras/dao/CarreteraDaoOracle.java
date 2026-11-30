@@ -17,8 +17,8 @@ public class CarreteraDaoOracle implements CarreteraDAO {
     private static final String SELECT_ALL = "SELECT * FROM carretera";
     private static final String INSERT_CONCESIONADA = "INSERT INTO carretera (id_tipo, codigo,numero_pistas,longitud_km, tarifa_peaje,iluminada,tag_habilitado) VALUES (1,?,?,?,?,?,?)";
     private static final String INSERT_ESTATAL = "INSERT INTO carretera (id_tipo, codigo,numero_pistas, longitud_km,altitud_maxima) VALUES (2,?,?,?,?)";
-    private static final String UPDATE_CONCESIONADA = "UPDATE carretera SET numero_pistas=?,longitud_km=?, tarifa_peaje=?,iluminada=? WHERE id=?";
-    private static final String UPDATE_ESTATAL = "UPDATE carretera SET numero_pistas=?, longitud_km=?,altitud_maxima=? WHERE id=?";
+    private static final String UPDATE_CONCESIONADA = "UPDATE carretera SET id_tipo=1, codigo =?, numero_pistas=?,longitud_km=?, tarifa_peaje=?,iluminada=? WHERE id=?";
+    private static final String UPDATE_ESTATAL = "UPDATE carretera SET id_tipo=2, codigo =?,numero_pistas=?, longitud_km=?,altitud_maxima=? WHERE id=?";
     private static final String DELETE = "DELETE FROM carretera WHERE id = ?";
 
     public CarreteraDaoOracle() {
@@ -47,7 +47,6 @@ public class CarreteraDaoOracle implements CarreteraDAO {
             try (Connection con = ConexionBD.getConnection();
                  PreparedStatement ps = con.prepareStatement(INSERT_CONCESIONADA);
             ) {
-                //el id_tipo no se pone por el VALUES (1) al inicio de la insercion
                 ps.setString(1, carreteraConcesionada.getCodigo());
                 ps.setInt(2, carreteraConcesionada.getNumeroPistas());
                 ps.setDouble(3, carreteraConcesionada.getLongitudKm());
@@ -56,7 +55,7 @@ public class CarreteraDaoOracle implements CarreteraDAO {
                 ps.setInt(6, carreteraConcesionada.isTagHabilitado() ? 1 : 0);
                 ps.executeUpdate();
             } catch (SQLException e) {
-                throw new PersistenciaException("Error al insertar, el error es: " + e.getMessage() + ' ' + e.getLocalizedMessage());
+                throw new PersistenciaException("Error al insertar, el error es: " + e.getMessage());
             }
         } else if (carretera instanceof CarreteraEstatal carreteraEstatal) {
             try (Connection con = ConexionBD.getConnection();
@@ -67,7 +66,6 @@ public class CarreteraDaoOracle implements CarreteraDAO {
                 ps.setDouble(3, carreteraEstatal.getLongitudKm());
                 ps.setDouble(4, carreteraEstatal.getAltitudMaxima());
                 ps.executeUpdate();
-
             } catch (SQLException e) {
                 throw new PersistenciaException("Error al insertar la carretera." + e.getMessage() + ' ');
             }
@@ -81,30 +79,27 @@ public class CarreteraDaoOracle implements CarreteraDAO {
             if (carretera instanceof CarreteraConcesionada carreteraConcesionada) {
                 try (Connection con = ConexionBD.getConnection();
                      PreparedStatement ps = con.prepareStatement(UPDATE_CONCESIONADA)) {
-                    ps.setInt(1, 0);
-                    ps.setString(2, carreteraConcesionada.getCodigo());
-                    ps.setInt(3, carreteraConcesionada.getNumeroPistas());
-                    ps.setDouble(4, carreteraConcesionada.getLongitudKm());
-                    ps.setDouble(5, carreteraConcesionada.getTarifaPeaje());
-                    ps.setInt(6, carreteraConcesionada.isIluminada() ? 1 : 0);
-                    ps.setInt(7, carreteraConcesionada.isTagHabilitado() ? 1 : 0);
-                    ps.executeUpdate();
+                    ps.setString(1, carreteraConcesionada.getCodigo());
+                    ps.setInt(2, carreteraConcesionada.getNumeroPistas());
+                    ps.setDouble(3, carreteraConcesionada.getLongitudKm());
+                    ps.setDouble(4, carreteraConcesionada.getTarifaPeaje());
+                    ps.setInt(5, carreteraConcesionada.isIluminada() ? 1 : 0);
+                    ps.setInt(6, carreteraConcesionada.isTagHabilitado() ? 1 : 0);
+                    ps.setInt(7, carreteraConcesionada.getId());
                     if (ps.executeUpdate()==0){
-                    throw new PersistenciaException("No se encontro la carretera que se desea actualizar");
+                        throw new PersistenciaException("No se encontro la carretera que se desea actualizar");
                     }
                 } catch (SQLException e) {
-                    throw new PersistenciaException("Error al actualizar la carretera." + e.getMessage() + ' ');
+                    throw new PersistenciaException("Error al actualizar la carretera." + e.getMessage());
                 }
-
             } else if (carretera instanceof CarreteraEstatal carreteraEstatal) {
                 try (Connection con = ConexionBD.getConnection();
                      PreparedStatement ps = con.prepareStatement(UPDATE_ESTATAL)) {
-                    ps.setInt(1, 0);
-                    ps.setString(2, carreteraEstatal.getCodigo());
-                    ps.setInt(3, carreteraEstatal.getNumeroPistas());
-                    ps.setDouble(4, carreteraEstatal.getLongitudKm());
-                    ps.setDouble(5, carreteraEstatal.getAltitudMaxima());
-                    ps.executeUpdate();
+                    ps.setString(1, carreteraEstatal.getCodigo());
+                    ps.setInt(2, carreteraEstatal.getNumeroPistas());
+                    ps.setDouble(3, carreteraEstatal.getLongitudKm());
+                    ps.setDouble(4, carreteraEstatal.getAltitudMaxima());
+                    ps.setInt(5, carreteraEstatal.getId());
                     if (ps.executeUpdate()==0){
                         throw new PersistenciaException("No se encontro la carretera que se desea actualizar");
                     }
@@ -116,7 +111,6 @@ public class CarreteraDaoOracle implements CarreteraDAO {
 
             }
         }
-
 
         @Override
         public void eliminar ( int id) throws PersistenciaException {

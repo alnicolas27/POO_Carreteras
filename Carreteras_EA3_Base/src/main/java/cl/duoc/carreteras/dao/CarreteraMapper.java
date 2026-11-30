@@ -34,7 +34,7 @@ public final class CarreteraMapper {
         } else{
             throw new SQLException("Tipo de carretera no reconocida.");
         }
-        carretera.setId(id_tipo);
+        carretera.setId(rs.getInt("id"));
         return carretera;
     }
 }
